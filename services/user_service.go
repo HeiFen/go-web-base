@@ -59,3 +59,36 @@ func (s *UserService) Login(email, password string) (string, *models.User, error
 
 	return token, &user, nil
 }
+
+// 用户列表
+func (s *UserService) GetUsers(page, pageSize int) ([]models.User, int64, error) {
+
+	// 防御性编程：防止负数
+	if page < 1 {
+		page = 1
+	}
+	switch {
+	case pageSize > 100:
+		pageSize = 100
+	case pageSize < 10:
+		pageSize = 10
+	}
+
+	offset := (page - 1) * pageSize
+
+	// 2. 查询数据库
+	var users []models.User
+	var total int64
+
+	// GORM 链式操作：先算总数，再查数据
+	// 这里的 Model(&models.User{}) 相当于指定表名
+	common.DB.Model(&models.User{}).Count(&total)
+
+	// Scopes 相当于 Laravel 的 ->offset()->limit()->get()
+	result := common.DB.Offset(offset).Limit(pageSize).Find(&users)
+	if result.Error != nil {
+		return nil, 0, result.Error
+	}
+
+	return users, total, nil
+}

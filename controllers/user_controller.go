@@ -4,12 +4,10 @@ import (
 	"my-go-api/common"
 	"my-go-api/models"
 	"my-go-api/services"
-	"my-go-api/utils"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"golang.org/x/crypto/bcrypt"
 )
 
 // 实例化 Service (类似于 Laravel 的依赖注入，这里先简单用全局或局部变量)
@@ -74,10 +72,10 @@ func Login(c *gin.Context) {
 		"message": "登录成功",
 		"token":   token,
 		"user": gin.H{
-			"id": user.ID,
-			"name": user.Name,
+			"id":    user.ID,
+			"name":  user.Name,
 			"email": user.Email,
-		}
+		},
 	})
 }
 
@@ -105,30 +103,8 @@ func GetUsers(c *gin.Context) {
 	page, _ := strconv.Atoi(pageStr)
 	pageSize, _ := strconv.Atoi(pageSizeStr)
 
-	// 防御性编程：防止负数
-	if page < 1 {
-		page = 1
-	}
-	switch {
-	case pageSize > 100:
-		pageSize = 100
-	case pageSize < 10:
-		pageSize = 10
-	}
-
-	offset := (page - 1) * pageSize
-
-	// 2. 查询数据库
-	var users []models.User
-	var total int64
-
-	// GORM 链式操作：先算总数，再查数据
-	// 这里的 Model(&models.User{}) 相当于指定表名
-	common.DB.Model(&models.User{}).Count(&total)
-
-	// Scopes 相当于 Laravel 的 ->offset()->limit()->get()
-	result := common.DB.Offset(offset).Limit(pageSize).Find(&users)
-	if result.Error != nil {
+	users, total, err := userService.GetUsers(page, pageSize)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "查询失败",
 		})
