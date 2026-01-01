@@ -22,6 +22,9 @@ func main() {
 	db := common.InitDB()
 	db.AutoMigrate(&models.User{})
 
+	// 2. 初始化 Redis
+	common.InitRedis()
+
 	// 3. 初始化gin
 	r := gin.Default()
 

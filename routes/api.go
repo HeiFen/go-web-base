@@ -10,6 +10,8 @@ import (
 // SetupRoutes 负责注册所有的路由
 // 这相当于 Laravel 的 routes/api.php
 func SetupRoutes(r *gin.Engine) {
+	// 全局中间件
+	r.Use(middleware.Cors())
 
 	// 公开路由组
 	authGroup := r.Group("/api/auth")

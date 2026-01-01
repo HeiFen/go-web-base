@@ -67,10 +67,14 @@ func Login(c *gin.Context) {
 		return
 	}
 
+	key := "login_count:" + strconv.FormatUint(uint64(user.ID), 10)
+	count, _ := common.Rdb.Incr(common.Ctx, key).Result()
+
 	// 4. 返回token
 	c.JSON(http.StatusOK, gin.H{
-		"message": "登录成功",
-		"token":   token,
+		"message":     "登录成功",
+		"token":       token,
+		"login_count": count,
 		"user": gin.H{
 			"id":    user.ID,
 			"name":  user.Name,
