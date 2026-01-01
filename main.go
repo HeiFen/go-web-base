@@ -15,7 +15,7 @@ func main() {
 	// 1. 加载 .env 文件
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		log.Println("注意: 未找到 .env 文件，将使用系统环境变量")
 	}
 
 	// 2. 初始化数据库
