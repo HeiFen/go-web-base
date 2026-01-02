@@ -20,6 +20,10 @@ func main() {
 		log.Println("注意: 未找到 .env 文件，将使用系统环境变量")
 	}
 
+	// 1. 初始化日志 (最先执行)
+	common.InitLogger()
+	defer common.Log.Sync()
+
 	// 2. 初始化数据库
 	db := common.InitDB()
 	db.AutoMigrate(&models.User{})

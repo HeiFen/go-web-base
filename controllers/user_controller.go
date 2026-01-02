@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/hibiken/asynq"
+	"go.uber.org/zap"
 )
 
 // 实例化 Service (类似于 Laravel 的依赖注入，这里先简单用全局或局部变量)
@@ -82,7 +83,7 @@ func Login(c *gin.Context) {
 	if err != nil {
 		log.Println("任务投递失败：", err)
 	} else {
-		log.Printf("📦 任务已入队: ID=%v Queue=%s", info.ID, info.Queue)
+		common.Log.Info("📦 任务已入队", zap.String("id", info.ID), zap.String("queue", info.Queue))
 	}
 
 	c.JSON(http.StatusOK, gin.H{"a": 12})
