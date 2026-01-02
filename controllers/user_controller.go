@@ -1,13 +1,16 @@
 package controllers
 
 import (
+	"log"
 	"my-go-api/common"
 	"my-go-api/models"
 	"my-go-api/services"
+	"my-go-api/tasks"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/hibiken/asynq"
 )
 
 // 实例化 Service (类似于 Laravel 的依赖注入，这里先简单用全局或局部变量)
@@ -69,6 +72,20 @@ func Login(c *gin.Context) {
 
 	key := "login_count:" + strconv.FormatUint(uint64(user.ID), 10)
 	count, _ := common.Rdb.Incr(common.Ctx, key).Result()
+
+	// 3. 异步邮件通知
+	task, err := tasks.NewEmailDeliveryTask(user.ID, "bomb")
+	if err != nil {
+		log.Println("任务创建失败")
+	}
+	info, err := common.QueueClient.Enqueue(task, asynq.MaxRetry(3))
+	if err != nil {
+		log.Println("任务投递失败：", err)
+	} else {
+		log.Printf("📦 任务已入队: ID=%v Queue=%s", info.ID, info.Queue)
+	}
+
+	c.JSON(http.StatusOK, gin.H{"a": 12})
 
 	// 4. 返回token
 	c.JSON(http.StatusOK, gin.H{
