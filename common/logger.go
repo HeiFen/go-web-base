@@ -1,7 +1,9 @@
 package common
 
 import (
+	"fmt"
 	"os"
+	"time"
 
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -49,12 +51,14 @@ func getEncoder() zapcore.Encoder {
 
 // getLogWriter 设置日志写入方式 (Lumberjack)
 func getLogWriter() zapcore.WriteSyncer {
+	fileName := time.Now().Format("2006-01-02")
+
 	lumberJackLogger := &lumberjack.Logger{
-		Filename:   "./logs/app.log", // 日志文件位置
-		MaxSize:    10,               // 单个文件最大尺寸 (MB)
-		MaxBackups: 5,                // 最多保留几个旧文件
-		MaxAge:     30,               // 最多保留多少天
-		Compress:   false,            // 是否压缩
+		Filename:   fmt.Sprintf("./logs/%v.log", fileName), // 日志文件位置
+		MaxSize:    10,                                     // 单个文件最大尺寸 (MB)
+		MaxBackups: 5,                                      // 最多保留几个旧文件
+		MaxAge:     30,                                     // 最多保留多少天
+		Compress:   false,                                  // 是否压缩
 	}
 	return zapcore.AddSync(lumberJackLogger)
 }

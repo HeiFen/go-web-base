@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"my-go-api/common"
+	"my-go-api/middleware"
 	"my-go-api/models"
 	"my-go-api/routes"
 	"my-go-api/tasks"
@@ -37,7 +38,9 @@ func main() {
 	go runWorkerServer()
 
 	// 3. 初始化gin
-	r := gin.Default()
+	r := gin.New()
+	r.Use(middleware.Logger())
+	r.Use(middleware.CustomRecovery())
 
 	// 4. 加载路由
 	routes.SetupRoutes(r)
@@ -54,7 +57,10 @@ func main() {
 func runWorkerServer() {
 	// 配置 Redis 连接
 	srv := asynq.NewServer(
-		asynq.RedisClientOpt{Addr: "127.0.0.1:6379"},
+		asynq.RedisClientOpt{
+			Addr:     "127.0.0.1:6379",
+			Password: "123456",
+		},
 		asynq.Config{
 			// 并发数：同时处理多少个任务
 			Concurrency: 10,

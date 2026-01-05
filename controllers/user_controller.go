@@ -3,6 +3,7 @@ package controllers
 import (
 	"log"
 	"my-go-api/common"
+	"my-go-api/common/response"
 	"my-go-api/models"
 	"my-go-api/services"
 	"my-go-api/tasks"
@@ -33,41 +34,37 @@ func Register(c *gin.Context) {
 
 	// 2. 解析 JSON 并绑定到结构体 (ShouldBindJSON)
 	if err := c.ShouldBindJSON(&requestBody); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "参数错误" + err.Error(),
-		})
+		response.Fail(c, response.ParamError, err.Error())
 		return
 	}
 
 	user, err := userService.Register(requestBody.Name, requestBody.Email, requestBody.Password)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		response.Fail(c, response.CommonError, err.Error())
 		return
 	}
 
 	// 5. 返回结果
-	c.JSON(http.StatusOK, gin.H{
-		"message": "注册成功",
+	response.Success(c, gin.H{
 		"user_id": user.ID,
 	})
 }
 
 func Login(c *gin.Context) {
+
 	var requestBody struct {
 		Email    string `json:"email" binding:"required"`
 		Password string `json:"password" binding:"required"`
 	}
 
 	if err := c.ShouldBindBodyWithJSON(&requestBody); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "参数不完整",
-		})
+		response.Fail(c, response.ParamError)
 		return
 	}
 
 	token, user, err := userService.Login(requestBody.Email, requestBody.Password)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		response.Fail(c, response.CommonError, err.Error())
 		return
 	}
 
@@ -86,11 +83,8 @@ func Login(c *gin.Context) {
 		common.Log.Info("📦 任务已入队", zap.String("id", info.ID), zap.String("queue", info.Queue))
 	}
 
-	c.JSON(http.StatusOK, gin.H{"a": 12})
-
 	// 4. 返回token
-	c.JSON(http.StatusOK, gin.H{
-		"message":     "登录成功",
+	response.Success(c, gin.H{
 		"token":       token,
 		"login_count": count,
 		"user": gin.H{
@@ -109,7 +103,7 @@ func Info(c *gin.Context) {
 	var user models.User
 	common.DB.First(&user, userId)
 
-	c.JSON(http.StatusOK, gin.H{
+	response.Success(c, gin.H{
 		"id":    user.ID,
 		"name":  user.Name,
 		"email": user.Email,
@@ -134,8 +128,8 @@ func GetUsers(c *gin.Context) {
 	}
 
 	// 3. 返回标准的分页结构
-	c.JSON(http.StatusOK, gin.H{
-		"data": users,
+	response.Success(c, gin.H{
+		"items": users,
 		"meta": gin.H{
 			"current_page": page,
 			"page_size":    pageSize,
@@ -155,14 +149,14 @@ func UpdateUser(c *gin.Context) {
 	// 2. 查找用户是否存在
 	var user models.User
 	if err := common.DB.First(&user, userId).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
+		response.Fail(c, response.CommonError, "用户不存在")
 		return
 	}
 
 	// 3. 绑定并验证参数
 	var request UpdateUserRequest
 	if err := c.ShouldBindJSON(&request); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		response.Fail(c, response.ParamError, err.Error())
 		return
 	}
 
@@ -174,7 +168,7 @@ func UpdateUser(c *gin.Context) {
 		Email: request.Email,
 	})
 
-	c.JSON(http.StatusOK, gin.H{
+	response.Success(c, gin.H{
 		"message": "更新成功",
 		"user":    user,
 	})
@@ -190,5 +184,5 @@ func DeleteUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "用户已注销"})
+	response.Success(c, gin.H{"message": "用户已注销"})
 }
