@@ -3,7 +3,6 @@ package common
 import (
 	"fmt"
 	"log"
-	"os"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
@@ -12,14 +11,16 @@ import (
 var DB *gorm.DB
 
 func InitDB() *gorm.DB {
-	// 这里的 DSN 还是填你自己的
-	dsn := os.Getenv("DB_DSN")
-
-	if dsn == "" {
-		log.Fatal("Error: DB_DSN 未在 .env 中设置")
-	}
-
 	var err error
+	c := Config.Database
+	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&parseTime=True&loc=Local",
+		c.Username,
+		c.Password,
+		c.Host,
+		c.Port,
+		c.Dbname,
+		c.Charset,
+	)
 	DB, err = gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatalln("数据库连接失败: ", err)

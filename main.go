@@ -1,25 +1,21 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"my-go-api/common"
 	"my-go-api/middleware"
 	"my-go-api/models"
 	"my-go-api/routes"
 	"my-go-api/tasks"
-	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/hibiken/asynq"
-	"github.com/joho/godotenv"
 )
 
 func main() {
-	// 1. 加载 .env 文件
-	err := godotenv.Load()
-	if err != nil {
-		log.Println("注意: 未找到 .env 文件，将使用系统环境变量")
-	}
+	// 1. 加载配置文件
+	common.InitConfig()
 
 	common.InitValidator()
 
@@ -48,10 +44,7 @@ func main() {
 	routes.SetupRoutes(r)
 
 	// 5. 启动服务
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = ":8080"
-	}
+	port := fmt.Sprintf(":%d", common.Config.Server.Port)
 	r.Run(port)
 }
 

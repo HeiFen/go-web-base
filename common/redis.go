@@ -15,10 +15,11 @@ var Ctx = context.Background()
 
 // InitRedis 初始化连接
 func InitRedis() {
+	c := Config.Redis
 	Rdb = redis.NewClient(&redis.Options{
-		Addr:     "127.0.0.1:6379",
-		Password: "123456", // no password set
-		DB:       0,        // use default DB
+		Addr:     c.Addr,
+		Password: c.Password, // no password set
+		DB:       c.Db,       // use default DB
 	})
 
 	// 测试链接
