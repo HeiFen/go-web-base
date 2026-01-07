@@ -43,7 +43,7 @@ func InitValidator() {
 			fmt.Println("validator 注册中文翻译失败:", err)
 		}
 
-		fmt.Println("🚀 校验器已汉化")
+		fmt.Println("✅ 校验器已汉化")
 	}
 }
 

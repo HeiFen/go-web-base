@@ -36,6 +36,7 @@ func main() {
 	go runWorkerServer()
 
 	// 3. 初始化gin
+	gin.SetMode(common.Config.Server.Mode)
 	r := gin.New()
 	r.Use(middleware.Logger())
 	r.Use(middleware.CustomRecovery())

@@ -2,7 +2,7 @@ package utils
 
 import (
 	"errors"
-	"os"
+	"my-go-api/common"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -10,15 +10,17 @@ import (
 
 // 定义加密密钥 (实际生产中应该从环境变量或配置文件读取)
 // 类似于 Laravel .env 里的 JWT_SECRET
-var jwtSecret = []byte(os.Getenv("JWT_SECRET"))
+var jwtSecret = []byte(common.Config.Jwt.Secret)
 
 // GenerateToken 生成 JWT
 func GenerateToken(userId uint) (string, error) {
+	expSecond := common.Config.Jwt.Expire
+
 	// 1. 定义载荷 (Payload)
 	claims := jwt.MapClaims{
 		"user_id": userId,
-		"exp":     time.Now().Add(time.Hour * 24).Unix(), // 24小时过期
-		"iss":     "my-go-api",                           // 签发人
+		"exp":     time.Now().Add(time.Second * time.Duration(expSecond)).Unix(), // 24小时过期
+		"iss":     "my-go-api",                                                   // 签发人
 	}
 
 	// 2. 创建token对象

@@ -27,5 +27,5 @@ func InitRedis() {
 	if err != nil {
 		log.Fatal("Redis 链接失败：", err)
 	}
-	log.Println("Redis 链接成功")
+	log.Println("✅ Redis 链接成功")
 }

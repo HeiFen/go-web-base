@@ -2,7 +2,6 @@ package common
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"go.uber.org/zap"
@@ -21,12 +20,8 @@ func InitLogger() {
 	// 2. 配置日志编码 (JSON 格式，更适合机器读)
 	encoder := getEncoder()
 
-	// 3. 创建 Core (同时输出到控制台和文件)
-	// NewTee 可以把多个 Core 合并，这里我们把文件输出和控制台输出合并
-	core := zapcore.NewTee(
-		zapcore.NewCore(encoder, writeSyncer, zapcore.DebugLevel),                // 文件
-		zapcore.NewCore(encoder, zapcore.AddSync(os.Stdout), zapcore.DebugLevel), // 控制台
-	)
+	// 3. 创建 Core
+	core := zapcore.NewCore(encoder, writeSyncer, zapcore.DebugLevel)
 
 	// 4. 创建 Logger
 	// AddCaller: 记录日志产生的文件和行号

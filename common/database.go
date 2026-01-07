@@ -2,7 +2,6 @@ package common
 
 import (
 	"fmt"
-	"log"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
@@ -23,8 +22,8 @@ func InitDB() *gorm.DB {
 	)
 	DB, err = gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalln("数据库连接失败: ", err)
+		panic(fmt.Errorf("数据库链接失败：%w", err))
 	}
-	fmt.Println("🚀 数据库连接成功！")
+	fmt.Println("✅ 数据库连接成功！")
 	return DB
 }
