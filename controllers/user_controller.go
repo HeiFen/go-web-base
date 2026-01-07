@@ -4,6 +4,7 @@ import (
 	"log"
 	"my-go-api/common"
 	"my-go-api/common/response"
+	"my-go-api/dto"
 	"my-go-api/models"
 	"my-go-api/services"
 	"my-go-api/tasks"
@@ -25,16 +26,12 @@ type UpdateUserRequest struct {
 
 func Register(c *gin.Context) {
 	// 1. 定义一个结构体来接收前端传来的 JSON 参数
-	// 这有点像 Laravel 的 FormRequest 或 $request->validate()
-	var requestBody struct {
-		Name     string `json:"name" binding:"required"`
-		Email    string `json:"email" binding:"required"`
-		Password string `json:"password" binding:"required"`
-	}
+	var requestBody dto.UserRegisterReq
 
 	// 2. 解析 JSON 并绑定到结构体 (ShouldBindJSON)
 	if err := c.ShouldBindJSON(&requestBody); err != nil {
-		response.Fail(c, response.ParamError, err.Error())
+		msg := common.GetValidMsg(err)
+		response.Fail(c, response.ParamError, msg)
 		return
 	}
 

@@ -21,6 +21,8 @@ func main() {
 		log.Println("注意: 未找到 .env 文件，将使用系统环境变量")
 	}
 
+	common.InitValidator()
+
 	// 1. 初始化日志 (最先执行)
 	common.InitLogger()
 	defer common.Log.Sync()
