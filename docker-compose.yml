@@ -1,19 +1,13 @@
-version: '3.8'
-
 services:
   app:
     build: .
     ports:
       - "8080:8080" # 映射端口
-    environment:
-      # ⚠️ 关键点：
-      # 1. 这里的 host 写 host.docker.internal (代表宿主机 Windows)
-      # 2. 端口用 3306 (你本地 MySQL 的真实端口)
-      - DB_DSN=root:123456@tcp(host.docker.internal:3306)/my_go_api?charset=utf8mb4&parseTime=True&loc=Local
-      - PORT=:8080
-    
-    # 这行配置确保 Linux 容器能解析 host.docker.internal
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
     restart: always
+    networks:
+      - env_net
+  
+networks:
+  env_net:
+    external: true
+    name: env_default
